@@ -46,6 +46,20 @@ Deno.serve(async (req) => {
   }
 
   try {
+    // Solo el cron de Supabase (pg_cron) conoce esta clave (guardada en el Vault).
+    const claveCron = req.headers.get("x-cron-key") ?? "";
+    const supabaseAuth = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+    );
+    const { data: claveOk } = await supabaseAuth.rpc("ruleta_cron_key_valida", { p: claveCron });
+    if (claveOk !== true) {
+      return new Response(JSON.stringify({ error: "No autorizado" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const url = new URL(req.url);
     let body: Record<string, unknown> = {};
     try {
