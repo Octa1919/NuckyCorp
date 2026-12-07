@@ -3443,8 +3443,12 @@ function abrirWhatsappCrearUsuario() {
 // VERIFICACIÓN DE VERSIÓN: recarga sola si hay una versión más nueva publicada
 // ======================================================
 let __versionActual = null;
+let __ultimoChequeoVersion = 0;
+const ESPERA_ENTRE_CHEQUEOS = 30 * 60 * 1000; // cada chequeo es un pedido que cuenta en Vercel
 
 async function chequearVersionApp() {
+    if (__versionActual && (document.visibilityState === 'hidden' || Date.now() - __ultimoChequeoVersion < ESPERA_ENTRE_CHEQUEOS)) return;
+    __ultimoChequeoVersion = Date.now();
     try {
         const resp = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' });
         const marca = resp.headers.get('etag') || resp.headers.get('last-modified');
